@@ -1,11 +1,11 @@
-name: Validate dependency security patches
+name: Validate dependencies and application
 on:
   push:
-    branches: [cleanup/dependency-patches]
+    branches: [master, cleanup/dependency-patches]
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -13,27 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: cleanup/dependency-patches
-      - name: Apply compatible audit fixes
-        run: |
-          npm pkg set type=module 'scripts.start=nodemon ./index.js -e js' 'scripts.dev=nodemon ./index.js -e js'
-          npm uninstall babel-cli babel-preset-env babel-preset-stage-0 @babel/core @babel/cli @babel/node @babel/preset-env
-          npm install --save-exact express@4 express-graphql@0.12 graphql@15 nanoid@3 nodemon@3.1.11
-          npm audit fix --ignore-scripts --json > /tmp/audit-fix.json || test "$?" -eq 1
-          node -e "const f=require('/tmp/audit-fix.json'); if(f.error) process.exit(1)"
-      - run: npm install --package-lock-only --ignore-scripts
+          persist-credentials: false
       - run: npm ci
       - run: node --test test/*.test.cjs
       - run: node scripts/api-smoke.cjs
-      - name: Record remaining dependency findings
-        run: |
-          npm audit --json > /tmp/dependency-audit.json || test "$?" -eq 1
-          node -e "const a=require('/tmp/dependency-audit.json'); if(a.error)process.exit(1); console.log('DEPENDENCY_AUDIT='+JSON.stringify(a.metadata?.vulnerabilities)); console.log('DEPENDENCY_FINDINGS='+JSON.stringify(Object.values(a.vulnerabilities||{}).map(v=>({name:v.name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}))));"
-      - name: Commit validated compatible changes
-        run: |
-          if git diff --quiet -- package.json package-lock.json; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json package-lock.json
-          git commit -m "security: apply tested compatible dependency patches [skip ci]"
-          git push origin HEAD:cleanup/dependency-patches
+      - run: npm audit --audit-level=low
