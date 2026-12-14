@@ -15,11 +15,13 @@ class Course {
     }
 }
 
-const courseholder = {}
+const courseholder = Object.create(null)
 
 const resolvers = {
     getCourse : ({ id }) => {
-        return new Course(id, courseholder[id])
+        return Object.prototype.hasOwnProperty.call(courseholder, id)
+            ? new Course(id, courseholder[id])
+            : null
     },
     createCourse: ({ input }) => {
         let id = nanoid()
