@@ -25,7 +25,7 @@ const schema = buildSchema(`
     }
 
     type Query {
-        getCourse(id: ID): Course
+        getCourse(id: ID!): Course
     }
 
     input CourseInput{
@@ -46,7 +46,7 @@ const schema = buildSchema(`
     }
 
     type Mutation {
-        createCourse(input: CourseInput): Course
+        createCourse(input: CourseInput!): Course
     }
 `)
 
