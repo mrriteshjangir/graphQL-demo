@@ -1,0 +1,35 @@
+name: Validate dependency security patches
+on:
+  push:
+    branches: [cleanup/dependency-patches]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: cleanup/dependency-patches
+      - name: Apply compatible audit fixes
+        run: |
+          npm audit fix --ignore-scripts --json > /tmp/audit-fix.json || test "$?" -eq 1
+          node -e "const f=require('/tmp/audit-fix.json'); if(f.error) process.exit(1)"
+      - run: npm ci
+      - run: node --test test/*.test.cjs
+      - run: node scripts/api-smoke.cjs
+      - name: Record remaining dependency findings
+        run: |
+          npm audit --json > /tmp/dependency-audit.json || test "$?" -eq 1
+          node -e "const a=require('/tmp/dependency-audit.json'); if(a.error)process.exit(1); console.log('DEPENDENCY_AUDIT='+JSON.stringify(a.metadata?.vulnerabilities));"
+      - name: Commit validated compatible changes
+        run: |
+          if git diff --quiet -- package.json package-lock.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "security: apply tested compatible dependency patches [skip ci]"
+          git push origin HEAD:cleanup/dependency-patches
