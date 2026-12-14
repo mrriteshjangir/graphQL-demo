@@ -16,8 +16,8 @@ jobs:
           ref: cleanup/dependency-patches
       - name: Apply compatible audit fixes
         run: |
-          npm uninstall --save-dev babel-cli babel-preset-env babel-preset-stage-0
-          npm install --save-dev --save-exact @babel/core@8 @babel/cli@8 @babel/node@8 @babel/preset-env@8
+          npm pkg set type=module 'scripts.start=nodemon ./index.js -e js' 'scripts.dev=nodemon ./index.js -e js'
+          npm uninstall babel-cli babel-preset-env babel-preset-stage-0 @babel/core @babel/cli @babel/node @babel/preset-env
           npm install --save-exact express@4 express-graphql@0.12 graphql@15 nanoid@3 nodemon@3.1.11
           npm audit fix --ignore-scripts --json > /tmp/audit-fix.json || test "$?" -eq 1
           node -e "const f=require('/tmp/audit-fix.json'); if(f.error) process.exit(1)"
