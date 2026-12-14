@@ -18,7 +18,7 @@ jobs:
         run: |
           npm uninstall --save-dev babel-cli babel-preset-env babel-preset-stage-0
           npm install --save-dev --save-exact @babel/core@7 @babel/cli@7 @babel/node@7 @babel/preset-env@7
-          npm install --save-exact express@4 express-graphql@0.12 graphql@15 nanoid@3 nodemon@3
+          npm install --save-exact express@4 express-graphql@0.12 graphql@15 nanoid@3 nodemon@3.1.11
           npm audit fix --ignore-scripts --json > /tmp/audit-fix.json || test "$?" -eq 1
           node -e "const f=require('/tmp/audit-fix.json'); if(f.error) process.exit(1)"
       - run: npm install --package-lock-only --ignore-scripts
@@ -28,7 +28,7 @@ jobs:
       - name: Record remaining dependency findings
         run: |
           npm audit --json > /tmp/dependency-audit.json || test "$?" -eq 1
-          node -e "const a=require('/tmp/dependency-audit.json'); if(a.error)process.exit(1); console.log('DEPENDENCY_AUDIT='+JSON.stringify(a.metadata?.vulnerabilities));"
+          node -e "const a=require('/tmp/dependency-audit.json'); if(a.error)process.exit(1); console.log('DEPENDENCY_AUDIT='+JSON.stringify(a.metadata?.vulnerabilities)); console.log('DEPENDENCY_FINDINGS='+JSON.stringify(Object.values(a.vulnerabilities||{}).map(v=>({name:v.name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}))));"
       - name: Commit validated compatible changes
         run: |
           if git diff --quiet -- package.json package-lock.json; then exit 0; fi
