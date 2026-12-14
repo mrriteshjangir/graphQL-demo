@@ -1,6 +1,6 @@
 import express from 'express'
-import resolvers from './resolvers'
-import schema from './schema'
+import resolvers from './resolvers.js'
+import schema from './schema.js'
 
 import {graphqlHTTP} from 'express-graphql'
 
