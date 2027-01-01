@@ -1,16 +1,31 @@
-# lco-graphql
-A standard babel setup
-Starter project setup for upcoming crash courses
+# Course API (GraphQL)
 
-## Local setup
+A small GraphQL API for courses, based on the LCO GraphQL starter project.
+
+## Features
+
+- Create a course with a mutation and read it with a query
+- Enums, nested types and input types
+- Resolver and HTTP tests
+
+## Built with
+
+Node.js (native ES modules), Express, GraphQL
+
+## Run locally
 
 ```sh
 npm ci
 npm start
 ```
 
-This is a learning example based on the original LCO GraphQL starter project. It demonstrates schema definitions, queries, mutations and resolvers. Course records are stored in memory and reset when the process stops. An unknown course ID returns `null`. Do not use this demo as a production service.
+Run the tests:
 
-## Runtime and validation
+```sh
+node --test test/resolvers.test.cjs
+node scripts/api-smoke.cjs
+```
 
-The maintained demo runs as native JavaScript modules on a current Node.js LTS release (Node 22 or later recommended). Babel is no longer required. `npm start` retains the development watcher. Run `node --test test/resolvers.test.cjs` and `node scripts/api-smoke.cjs` for resolver and actual HTTP query/mutation checks. Course data remains in memory and resets on restart.
+## Notes
+
+- Courses are kept in memory and reset when the server stops.
